@@ -1,0 +1,6 @@
+dependencies {
+    implementation 'io.quarkus:quarkus-hibernate-orm-panache'
+    implementation 'io.quarkus:quarkus-jdbc-postgresql'
+    implementation project(":core")
+    implementation project(":adapter")
+}

@@ -1,0 +1,81 @@
+plugins {
+    id 'java'
+    id 'io.quarkus'
+    id("org.kordamp.gradle.jandex") version "2.1.0" apply false
+}
+
+dependencies {
+    implementation project(":core")
+    implementation project(":adapter")
+    implementation project(":infrastructure")
+}
+
+allprojects {
+    apply plugin: 'java'
+
+    group 'org.modular'
+    version '1.0.0-SNAPSHOT'
+
+    repositories {
+        mavenCentral()
+        mavenLocal()
+    }
+
+    dependencies {
+        implementation enforcedPlatform("${quarkusPlatformGroupId}:${quarkusPlatformArtifactId}:${quarkusPlatformVersion}")
+        implementation 'io.quarkus:quarkus-rest'
+        implementation 'io.quarkus:quarkus-rest-jackson'
+        implementation 'io.quarkus:quarkus-arc'
+        implementation 'io.quarkus:quarkus-hibernate-orm'
+        testImplementation 'io.quarkus:quarkus-junit5'
+        testImplementation 'io.rest-assured:rest-assured'
+        testImplementation 'io.quarkus:quarkus-junit5-mockito'
+    }
+}
+
+subprojects {
+    apply plugin: 'io.quarkus'
+    apply plugin: 'org.kordamp.gradle.jandex'
+
+    dependencies {
+        testImplementation platform('org.junit:junit-bom:5.10.0')
+        testImplementation 'org.junit.jupiter:junit-jupiter'
+    }
+
+    tasks.named('quarkusDependenciesBuild') {
+        dependsOn tasks.named('jandex')
+    }
+
+    tasks.named('quarkusAppPartsBuild') {
+        dependsOn tasks.named('jandex')
+    }
+
+    jandex {
+        indexVersion = 11
+    }
+
+    java {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    test {
+        useJUnitPlatform()
+        testLogging {
+            events "passed", "skipped", "failed"
+            exceptionFormat "short"
+            showCauses true
+            showExceptions true
+        }
+        systemProperty "java.util.logging.manager", "org.jboss.logmanager.LogManager"
+    }
+
+    compileJava {
+        options.encoding = 'UTF-8'
+        options.compilerArgs << '-parameters'
+    }
+
+    compileTestJava {
+        options.encoding = 'UTF-8'
+    }
+}
